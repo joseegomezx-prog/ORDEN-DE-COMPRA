@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ORDEN DE COMPRA - LOCAL</title>
+<style>
+  /* --- Clon visual (optimizada) basada en el formulario original --- */
+  :root{
+    --primary:#2e69ff;
+    --accent:#18BD5B;
+    --muted:#57647e;
+    --bg:#f7f9ff;
+    --card:#fff;
+    --border:rgba(195,202,216,0.75);
+    --maxw:900px;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+  }
+  body{background:var(--bg);padding:20px;color:#1b2430;}
+  .container{max-width:var(--maxw);margin:0 auto;background:var(--card);box-shadow:0 6px 24px rgba(20,30,60,0.08);border-radius:10px;padding:22px;}
+  header{display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px;}
+  header img{height:64px;object-fit:contain;}
+  header .title{font-size:18px;font-weight:700;color:var(--primary);}
+  .meta{display:flex;gap:12px;margin-left:auto;text-align:right;}
+  .meta div{font-size:13px;color:var(--muted);}
+  .section{margin:14px 0;padding:12px;border-radius:8px;background:#fbfdff;border:1px solid var(--border);}
+  label{display:block;font-size:13px;color:#223;a margin-bottom:6px;}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .col{flex:1;min-width:150px;}
+  input[type="text"], input[type="date"], input[type="number"], textarea, select{
+    width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;background:#fff;font-size:14px;
+  }
+  textarea{min-height:70px;resize:vertical;}
+  table{width:100%;border-collapse:collapse;margin-top:8px;background:#fff;}
+  thead th{background:linear-gradient(180deg,#f2f6ff, #eef3ff);padding:10px;border-bottom:1px solid var(--border);text-align:left;}
+  tbody td{padding:9px;border-bottom:1px solid #eef2fb;font-size:14px;}
+  tfoot td{padding:10px;font-weight:700;}
+  .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
+  .btn{padding:10px 14px;border-radius:8px;border:0;font-weight:600;cursor:pointer;}
+  .btn-primary{background:var(--primary);color:#fff;}
+  .btn-secondary{background:transparent;border:1px solid var(--border);color:var(--muted);}
+  .small{font-size:12px;color:var(--muted);}
+  .right{text-align:right;}
+  .center{text-align:center;}
+  /* responsive */
+  @media(max-width:700px){
+    header{flex-direction:column;align-items:flex-start;}
+    .meta{margin-left:0;}
+    .row{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+  <div class="container" id="orderForm">
+    <header>
+      <!-- LOGO: if you want fully local, replace the src below with "logo.png" placed in same folder -->
+      <img src="https://static.wixstatic.com/media/966cf3_7e7f8c20042849b4862d20afca9082e6~mv2.png" alt="GRUFI LOGO" id="logo">
+      <div>
+        <div class="title">ORDEN DE COMPRA</div>
+        <div class="small">Formato digital/Fisico</div>
+      </div>
+      <div class="meta">
+        <div>Fecha: <span id="metaFecha">--/--/----</span></div>
+        <div>Folio:_______________</div>
+		
+      </div>
+    </header>
+
+    <!-- Datos de la orden -->
+    <div class="section">
+      <div class="row">
+        <div class="col">
+          <label>Nombre del solicitante</label>
+          <input type="text" id="nombre" placeholder="Nombre del solicitante de material">
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <div class="col">
+          <label>Planta Ternium</label>
+          <input type="text" id="direccion" placeholder="Planta a donde se entregara el material">
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla de productos -->
+    <div class="section" id="itemsSection">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Detalle de materiales</strong>
+        <button class="btn btn-secondary" id="addRowBtn" type="button"> + Renglon extra</button>
+      </div>
+
+      <table id="itemsTable" aria-label="Tabla de productos">
+        <thead>
+          <tr>
+            <th style="width:8%;">Cant.</th>
+            <th style="width:15%;">Unidad</th>
+            <th>Descripcion</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="number" min="0" step="1" class="qnty"></td>
+            <td><input type="text" class="unit"></td>
+            <td><input type="text" class="desc"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <label>Observaciones</label>
+      <textarea id="observaciones" placeholder="Comentarios adicionales..."></textarea>
+    </div>
+
+    <div class="section" style="display:flex;gap:12px;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="width:260px;height:90px;border:1px dashed var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--muted);">Firma y nombre de autorizacion</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="small">GRUFI CONSTRUCTORA</div>
+        <div style="font-size:18px;font-weight:700;color:var(--primary);">Direccion fiscal</div>
+        <div class="small">Calle Jaime Nuno 420, Del Norte, Monterrey, Nuevo Leon</div>
+      </div>
+    </div>
+
+    <!-- Botones: eliminar 'Enviar' y dejar solo Vista previa PDF -->
+    <div class="actions">
+      <button class="btn btn-primary" id="previewBtn"> Vista previa PDF</button>
+    </div>
+
+    <div style="margin-top:10px;" class="small">Nota: En la vista previa puedes usar la opcion de imprimir o guardar como PDF del navegador.</div>
+  </div>
+
+<script>
+// Init date meta
+(function(){
+  const fechaEl = document.getElementById('metaFecha');
+  const fInput = document.getElementById('fecha');
+  const todayStr = new Date().toISOString().slice(0,10);
+  if(fInput) fInput.value = todayStr;
+  fechaEl.textContent = new Date().toLocaleDateString();
+})();
+
+// helper: recalc totals
+function recalcTotals(){
+  const tbody = document.querySelector('#itemsTable tbody');
+  let subtotal = 0;
+  tbody.querySelectorAll('tr').forEach(row => {
+    const q = parseFloat(row.querySelector('.qnty').value) || 0;
+
+
+
+  });
+
+
+}
+
+// events: update on change
+document.addEventListener('input', function(e){
+  if(e.target && (e.target.classList.contains('qnty') || e.target.classList.contains('price'))){
+    recalcTotals();
+  }
+});
+
+// Add new row
+document.getElementById('addRowBtn').addEventListener('click', function(){
+  const tbody = document.querySelector('#itemsTable tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td><input type="number" min="0" step="1" class="qnty" value="1"></td>' +
+                 '<td><input type="text" class="unit" value="pz"></td>' +
+                 '<td><input type="text" class="desc" value="Descripción del producto"></td>';
+  tbody.appendChild(tr);
+  recalcTotals();
+});
+
+// Preview PDF: open new tab with printable content
+document.getElementById('previewBtn').addEventListener('click', function(){
+  // gather form content
+  const form = document.getElementById('orderForm');
+  // Clone and sanitize for printing
+  const cloned = form.cloneNode(true);
+  // remove buttons from cloned content
+  cloned.querySelectorAll('.actions, #addRowBtn').forEach(n=>n.remove());
+  // inline computed totals to ensure values are displayed
+  cloned.querySelectorAll('input, textarea').forEach(inp => {
+    const val = inp.value || '';
+    const span = document.createElement('span');
+    span.textContent = val;
+    // keep layout similar: wrap in div
+    const wrapper = document.createElement('div');
+    wrapper.style.padding = '4px 0';
+    wrapper.appendChild(span);
+    inp.parentNode.replaceChild(wrapper, inp);
+  });
+  // ensure importes shown
+  cloned.querySelectorAll('.importe').forEach((imp,idx)=>{
+    // nothing - they already contain text
+  });
+  // Build new window content with styles
+  const styles = `
+    <style>
+      body{font-family: "Helvetica Neue", Arial, sans-serif;margin:20px;color:#111;}
+      .container{max-width:800px;margin:0 auto;}
+      header{display:flex;align-items:center;gap:12px;border-bottom:1px solid #e6eefc;padding-bottom:8px;margin-bottom:12px;}
+      header img{height:64px;}
+      table{width:100%;border-collapse:collapse;margin-top:8px;}
+      thead th{background:#f2f6ff;padding:10px;border-bottom:1px solid #e6eefc;text-align:left;}
+      tbody td{padding:9px;border-bottom:1px solid #f0f4fb;}
+      .right{text-align:right;}
+      .small{font-size:12px;color:#475569;}
+      .bold{font-weight:700;}
+    </style>
+  `;
+  const docHtml = `<!doctype html><html><head><meta charset="utf-8"><title>Vista previa - ORDEN DE COMPRA</title>${styles}</head><body><div class="container">${cloned.innerHTML}<div style="margin-top:18px;text-align:right;"><button onclick="window.print()" style="padding:10px 14px;border-radius:8px;border:0;background:#2e69ff;color:#fff;font-weight:700;cursor:pointer;">📥 Descargar / Imprimir PDF</button></div></div></body></html>`;
+  const w = window.open('','_blank');
+  if(!w){ alert('No se pudo abrir la ventana de vista previa. Revisa que el bloqueo de ventanas emergentes esté desactivado.'); return; }
+  w.document.open();
+  w.document.write(docHtml);
+  w.document.close();
+});
+
+// Initial calc
+recalcTotals();
+</script>
+</body>
+</html>
